@@ -1,0 +1,9 @@
+{
+  "appId": "com.bigminecraft.flappy",
+  "appName": "Flappy Adventure",
+  "webDir": "www",
+  "backgroundColor": "#6cc6e8",
+  "android": {
+    "allowMixedContent": false
+  }
+}

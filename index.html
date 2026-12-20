@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIGMINECRAFT – Flappy Adventure</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="application-name" content="BIGMINECRAFT – Flappy Adventure">
+<meta name="theme-color" content="#087cf0">
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hud">0</div><div id="wal">🪙 0</div><button id="pz" onpointerdown="event.stopPropagation()" onclick="togglePause()">⏸</button>
+  <div id="msg"></div>
+</div></div>
+<script src="game.js"></script>
+</body>
+</html>
