@@ -1,46 +1,74 @@
 name: Build Android APK
+
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - name: Arrange files
+
+      - name: Prepare icon and assets
         run: |
-          mkdir -p www assets
-          for f in index.html style.css game.js icon.png; do [ -f "$f" ] && mv "$f" www/; done
-          ls -R www
+          cp icon.png www/icon.png
+          mkdir -p assets
           python3 -m pip install pillow
           python3 - <<'PY'
-          import os
           from PIL import Image
-          if not os.path.exists('assets/icon-only.png'):
-              im = Image.open('www/icon.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)
-              im.save('assets/icon-only.png')
-              fg = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
-              fg.paste(im.resize((680, 680), Image.LANCZOS), (172, 172))
-              fg.save('assets/icon-foreground.png')
-              Image.new('RGBA', (1024, 1024), (255, 170, 0, 255)).save('assets/icon-background.png')
+          im = Image.open('icon.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)
+          im.save('assets/icon-only.png')
+          fg = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+          fg.paste(im.resize((680, 680), Image.LANCZOS), (172, 172))
+          fg.save('assets/icon-foreground.png')
+          Image.new('RGBA', (1024, 1024), (255, 170, 0, 255)).save('assets/icon-background.png')
           PY
-      - run: npm install
-      - run: npx cap add android
-      - run: npx --yes @capacitor/assets generate --android --assetPath assets
-      - run: sed -i 's/android:configChanges=/android:screenOrientation="portrait" android:configChanges=/' android/app/src/main/AndroidManifest.xml
-      - run: npx cap sync android
-      - name: Build APK
-        working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Generate app icons
+        run: npx --yes @capacitor/assets generate --android --assetPath assets
+
+      - name: Lock to portrait
+        run: |
+          sed -i 's/android:configChanges=/android:screenOrientation="portrait" android:configChanges=/' android/app/src/main/AndroidManifest.xml
+          grep -n screenOrientation android/app/src/main/AndroidManifest.xml
+
+      - name: Sync web files
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: cd android && ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk flappy-adventure.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: flappy-adventure-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: flappy-adventure.apk
+
+      - name: Publish GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: flappy-adventure.apk
