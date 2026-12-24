@@ -4,3 +4,6 @@ android/
 *.aab
 .gradle/
 local.properties
+*.zip
+.DS_Store
+www/icon.png
