@@ -4,7 +4,7 @@
   "description": "BIGMINECRAFT - Flappy Adventure (ציפור מפרפרת)",
   "private": true,
   "scripts": {
-    "start": "npx http-server www -p 8080 -c-1",
+    "start": "node -e \"require('fs').copyFileSync('icon.png','www/icon.png')\" && npx http-server www -p 8080 -c-1",
     "android:add": "cap add android",
     "android:sync": "cap sync android"
   },

@@ -77,13 +77,6 @@ function drawSkin(cv,s){
   if(s.acc)accDraw(x,s.acc,10);
   x.restore();
 }
-function openSkins(){
-  const top=topScore();
-  const o=document.createElement('div');o.id='gal';o.onpointerdown=e=>e.stopPropagation();
-  o.innerHTML=`<div class='card gp'><h1>הסקינים שלי</h1><p>השיא הגבוה ביותר שלכם: ${top}</p><div class='grid'>${SKINS.map(s=>{const ok=s.need<=top;return `<button class='sk ${s.id===skinId?'on':''}' ${ok?'':'disabled'}><canvas width='64' height='64' style='${ok?'':'filter:grayscale(1) brightness(.55)'}'></canvas><span>${s.name}</span><small>${ok?(s.id===skinId?'נבחר':'פתוח'):'🔒 '+s.need+' נקודות'}</small></button>`}).join('')}</div><button class='close' onclick='closeSkins()'>סגירה</button></div>`;
-  document.getElementById('stage').appendChild(o);
-  o.querySelectorAll('.sk').forEach((b,i)=>{drawSkin(b.querySelector('canvas'),SKINS[i]);b.onclick=()=>{if(SKINS[i].need>top)return;skinId=SKINS[i].id;try{localStorage.setItem('flappySkin',skinId)}catch(e){}readPal();o.remove();openSkins()}});
-}
 function closeSkins(){const o=document.getElementById('gal');if(o){o.remove();showReady()}}
 function applyMode(){GRAV=M().grav;JUMP=M().jump}
 applyMode();
